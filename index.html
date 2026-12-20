@@ -41,11 +41,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      padding: 0 16px;
-      border-bottom: 1px solid #f0f0f0;
       position: sticky;
       top: 0;
+      padding: 0 16px;
+      border-bottom: 1px solid #f0f0f0;
       z-index: 10;
     }
 
@@ -66,6 +65,33 @@
       font-weight: 700;
       color: #111111;
       letter-spacing: 0.2px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    /* ปุ่มดินสอ (Edit Button) */
+    .edit-fab-btn {
+      position: absolute;
+      right: 14px;
+      background-color: #f0f4fa;
+      color: #0b4f9c;
+      border: 1px solid #d0def2;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .edit-fab-btn:active {
+      transform: scale(0.92);
+    }
+
+    .edit-fab-btn.hidden {
+      display: none !important;
     }
 
     /* Content Area */
@@ -106,6 +132,12 @@
       overflow: hidden;
     }
 
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .product-info {
       flex: 1;
       display: flex;
@@ -118,6 +150,7 @@
       font-weight: 700;
       color: #0d3c75;
       line-height: 1.4;
+      white-space: pre-line;
     }
 
     .badge {
@@ -323,6 +356,126 @@
     .pay-btn:active {
       background-color: #083d7a;
     }
+
+    /* Modal สำหรับแก้ไขข้อมูล */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 14px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      color: #555;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #0b4f9c;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      height: 42px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 1;
+      height: 42px;
+      border: none;
+      background: #0b51a1;
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .img-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .img-upload-btn {
+      font-size: 12.5px;
+      color: #0b4f9c;
+      background: #f0f4fa;
+      border: 1px dashed #0b4f9c;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -334,7 +487,15 @@
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <div class="header-title">ชำระเงิน : 01-A-7221606</div>
+      <div class="header-title" id="header-title" onclick="handleSecretTap()">ชำระเงิน : 01-A-7221606</div>
+
+      <!-- ปุ่มดินสอ (กดบันทึกแล้วจะหายไป) -->
+      <button class="edit-fab-btn" id="edit-btn" onclick="openEditModal()" title="แก้ไขข้อมูล">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
     </header>
 
     <!-- Main Content -->
@@ -342,19 +503,21 @@
       <!-- Product Card -->
       <section class="card">
         <div class="product-top" onclick="toggleDetails()">
-          <div class="product-thumb">
-            <!-- SVG จำลองรูปตัวเครื่อง iPhone 15 สีดำ -->
-            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+          <div class="product-thumb" id="product-thumb">
+            <!-- SVG เริ่มต้นรูปตัวเครื่อง iPhone 15 สีดำ -->
+            <svg id="default-svg" width="42" height="42" viewBox="0 0 48 48" fill="none">
               <rect x="13" y="5" width="22" height="38" rx="4" fill="#2c2c2e" stroke="#1c1c1e" stroke-width="1.5"/>
               <rect x="15" y="7" width="18" height="34" rx="2.5" fill="#3a3a3c"/>
               <rect x="16" y="8" width="9" height="10" rx="2" fill="#1c1c1e"/>
               <circle cx="19" cy="11" r="1.8" fill="#000" stroke="#555" stroke-width="0.6"/>
               <circle cx="22.2" cy="15" r="1.8" fill="#000" stroke="#555" stroke-width="0.6"/>
             </svg>
+            <img id="product-img" src="" alt="" style="display:none;" />
           </div>
           <div class="product-info">
-            <div class="product-name">Apple iPhone 15 128GB Black,<br>128GB, Black</div>
-            <span class="badge">X1 งวด</span>
+            <div class="product-name" id="display-name">Apple iPhone 15 128GB Black,
+128GB, Black</div>
+            <span class="badge" id="display-qty">X1 งวด</span>
           </div>
           <svg id="product-chevron" class="chevron-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
@@ -362,8 +525,8 @@
         </div>
         <div class="divider"></div>
         <div class="installment-row" id="installment-details">
-          <span>งวดที่ 2 ครบกำหนด 17/12/2569 (รอชำระ)</span>
-          <span>3,046.00 บาท</span>
+          <span id="display-due-text">งวดที่ 2 ครบกำหนด 17/12/2569 (รอชำระ)</span>
+          <span id="display-installment-price">3,046.00 บาท</span>
         </div>
       </section>
 
@@ -390,7 +553,7 @@
         <div class="tab-body">
           <div class="amount-display" id="full-amount-view">3,046.00 บาท</div>
           <div class="amount-input-wrap" id="custom-amount-view">
-            <input type="number" class="amount-input" id="custom-input" value="3046.00" step="0.01" oninput="updateTotal()" />
+            <input type="number" class="amount-input" id="custom-input" value="3046.00" step="0.01" oninput="updateCustomTotal()" />
             <span class="amount-display">บาท</span>
           </div>
         </div>
@@ -410,15 +573,15 @@
 
         <div class="summary-row">
           <span class="summary-label">ยอดรวม</span>
-          <span class="summary-value">2,990.00 บาท</span>
+          <span class="summary-value" id="display-subtotal">2,990.00 บาท</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">ค่าปรับ</span>
-          <span class="summary-value danger">3.00 บาท</span>
+          <span class="summary-value danger" id="display-fine">3.00 บาท</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">ค่าทวงถาม</span>
-          <span class="summary-value danger">53.00 บาท</span>
+          <span class="summary-value danger" id="display-fee">53.00 บาท</span>
         </div>
 
         <div class="divider" style="margin-top: 12px;"></div>
@@ -436,10 +599,196 @@
     </div>
   </div>
 
+  <!-- หน้าต่างแก้ไขข้อมูล -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>แก้ไขข้อมูลหน้าชำระเงิน</span>
+      </div>
+
+      <div class="form-group">
+        <label>รูปภาพสินค้า</label>
+        <div class="img-preview-row">
+          <label class="img-upload-btn">
+            เลือกรูปภาพจากเครื่อง
+            <input type="file" id="input-img" accept="image/*" style="display:none;" onchange="previewImage(event)" />
+          </label>
+          <span id="img-status" style="font-size:12px; color:#666;">ใช้รูปเริ่มต้น</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>เลขที่สัญญา (หัวข้อด้านบน)</label>
+        <input type="text" id="input-title" value="ชำระเงิน : 01-A-7221606" />
+      </div>
+
+      <div class="form-group">
+        <label>ชื่อสินค้า</label>
+        <textarea id="input-name" rows="2">Apple iPhone 15 128GB Black,&#10;128GB, Black</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>จำนวนงวด (ป้ายสีเทา)</label>
+          <input type="text" id="input-qty" value="X1 งวด" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ข้อความครบกำหนด</label>
+        <input type="text" id="input-due" value="งวดที่ 2 ครบกำหนด 17/12/2569 (รอชำระ)" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ยอดรวม (บาท)</label>
+          <input type="number" id="input-subtotal" step="0.01" value="2990" />
+        </div>
+        <div class="form-group">
+          <label>ค่าปรับ (บาท)</label>
+          <input type="number" id="input-fine" step="0.01" value="3" />
+        </div>
+        <div class="form-group">
+          <label>ค่าทวงถาม (บาท)</label>
+          <input type="number" id="input-fee" step="0.01" value="53" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeEditModal()">ยกเลิก</button>
+        <button class="btn-save" onclick="saveChanges()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let currentTab = 'full';
+    let currentGrandTotal = 3046.00;
+    let uploadedImageData = null;
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' บาท';
+    }
+
+    function openEditModal() {
+      document.getElementById('edit-modal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('show');
+    }
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedImageData = e.target.result;
+        document.getElementById('img-status').textContent = 'เลือกรูปแล้ว ✓';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveChanges() {
+      // อัปเดตรูปภาพ
+      if (uploadedImageData) {
+        document.getElementById('default-svg').style.display = 'none';
+        const img = document.getElementById('product-img');
+        img.src = uploadedImageData;
+        img.style.display = 'block';
+      }
+
+      // อัปเดตข้อความ
+      document.getElementById('header-title').textContent = document.getElementById('input-title').value;
+      document.getElementById('display-name').textContent = document.getElementById('input-name').value;
+      document.getElementById('display-qty').textContent = document.getElementById('input-qty').value;
+      document.getElementById('display-due-text').textContent = document.getElementById('input-due').value;
+
+      // คำนวณยอดเงินใหม่
+      const subtotal = parseFloat(document.getElementById('input-subtotal').value) || 0;
+      const fine = parseFloat(document.getElementById('input-fine').value) || 0;
+      const fee = parseFloat(document.getElementById('input-fee').value) || 0;
+      currentGrandTotal = subtotal + fine + fee;
+
+      document.getElementById('display-subtotal').textContent = formatMoney(subtotal);
+      document.getElementById('display-fine').textContent = formatMoney(fine);
+      document.getElementById('display-fee').textContent = formatMoney(fee);
+      document.getElementById('display-installment-price').textContent = formatMoney(currentGrandTotal);
+      document.getElementById('full-amount-view').textContent = formatMoney(currentGrandTotal);
+      document.getElementById('custom-input').value = currentGrandTotal.toFixed(2);
+
+      if (currentTab === 'full') {
+        document.getElementById('final-total').textContent = formatMoney(currentGrandTotal);
+      } else {
+        updateCustomTotal();
+      }
+
+      // ปิดหน้าต่างแก้ไข และซ่อนปุ่มดินสอให้หายไป
+      closeEditModal();
+      document.getElementById('edit-btn').classList.add('hidden');
+    }
+
+    // แตะหัวข้อด้านบนติดกัน 3 ครั้ง เพื่อเรียกปุ่มดินสอกลับมา
+    function handleSecretTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 3) {
+        document.getElementById('edit-btn').classList.remove('hidden');
+        secretTapCount = 0;
+      } else {
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 800);
+      }
+    }
 
     function switchTab(tab) {
       currentTab = tab;
       const tabFull = document.getElementById('tab-full');
-      const tabCustom = document.get
+      const tabCustom = document.getElementById('tab-custom');
+      const fullView = document.getElementById('full-amount-view');
+      const customView = document.getElementById('custom-amount-view');
+      const finalTotal = document.getElementById('final-total');
+
+      if (tab === 'full') {
+        tabFull.classList.add('active');
+        tabCustom.classList.remove('active');
+        fullView.style.display = 'block';
+        customView.style.display = 'none';
+        finalTotal.textContent = formatMoney(currentGrandTotal);
+      } else {
+        tabCustom.classList.add('active');
+        tabFull.classList.remove('active');
+        fullView.style.display = 'none';
+        customView.style.display = 'flex';
+        updateCustomTotal();
+      }
+    }
+
+    function updateCustomTotal() {
+      const val = parseFloat(document.getElementById('custom-input').value) || 0;
+      document.getElementById('final-total').textContent = formatMoney(val);
+    }
+
+    function toggleDetails() {
+      const details = document.getElementById('installment-details');
+      const chevron = document.getElementById('product-chevron');
+      if (details.style.display === 'none') {
+        details.style.display = 'flex';
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        details.style.display = 'none';
+        chevron.style.transform = 'rotate(-180deg)';
+      }
+    }
+
+    function submitPayment() {
+      const totalText = document.getElementById('final-total').textContent;
+      alert('กำลังดำเนินการชำระเงินยอด ' + totalText);
+    }
+  </script>
+</body>
+</html>
