@@ -1,1 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Instant Savings</title>
+  <style>
+    :root {
+      --bg-outer: #000000;
+      --card-bg: #faf9f6;
+      --inner-card-bg: #f1efe9;
+      --pill-border: #e5e2dc;
+      --teal-dark: #073f42;
+      --text-main: #141414;
+      --text-sub: #4a4a4a;
+      --green-badge: #4e8514;
+      --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      font-family: var(--font-family);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-outer);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 110px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 34px;
+      padding: 20px 18px 26px;
+    }
+
+    .card-top {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      padding-top: max(18px, env(safe-area-inset-top));
+    }
+
+    /* Top Header Pills */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-top: 6px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      background: #fdfcfa;
+      border: 1px solid var(--pill-border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .icon-btn:active {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      width: 6px;
+      height: 6px;
+      background-color: #d94b3d;
+      border-radius: 50%;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d7ccc8, #8d6e63);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+    }
+
+    /* Category Tiles */
+    .tiles-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0 8px;
+    }
+
+    .tiles-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tile {
+      flex: 0 0 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      position: relative;
+    }
+
+    .tile-active {
+      flex: 0 0 68px;
+      height: 76px;
+      background: var(--inner-card-bg);
+      border-radius: 20px 20px 0 0;
+      margin-bottom: -18px;
+      padding-bottom: 14px;
+      z-index: 2;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .tile-active-inner {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: #e6e4de;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    /* Balance Box */
+    .balance-box {
+      background-color: var(--inner-card-bg);
+      border-radius: 24px;
+      padding: 20px 20px 22px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.12s ease;
+    }
+
+    .balance-box:active {
+      transform: scale(0.985);
+    }
+
+    .account-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #2b2b2b;
+      margin-bottom: 8px;
+    }
+
+    .balance-amount {
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      color: var(--text-main);
+      line-height: 1.1;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-label {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 4px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--teal-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .action-circle:active {
+      opacity: 0.85;
+      transform: scale(0.95);
+    }
+
+    .action-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f1f1f;
+    }
+
+    /* Transactions Card */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .see-all-btn {
+      background-color: #ebe8e1;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #eceae4;
+      cursor: pointer;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .tx-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: #eae8e3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+      font-size: 20px;
+    }
+
+    .tx-name {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .tx-amount {
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #1a1a1a;
+    }
+
+    .tx-amount.positive {
+      background-color: var(--green-badge);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    /* Rewards Card */
+    .rewards-inner {
+      background-color: var(--inner-card-bg);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .rewards-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .rewards-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* Bottom Floating Nav */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 36px);
+      max-width: 394px;
+      z-index: 50;
+    }
+
+    .bottom-nav {
+      background: rgba(250, 249, 246, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #1f1f1f;
+      font-size: 11px;
+      font-weight: 500;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+
+    /* Modal Editor */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d8d8d8;
+      font-size: 16px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .field input:focus {
+      border-color: var(--teal-dark);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-save {
+      background: var(--teal-dark);
+      color: white;
+    }
+
+    .btn-delete {
+      background: #fde8e8;
+      color: #c53030;
+      flex: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Main Card -->
+    <div class="card card-top">
+      <div class="top-bar">
+        <div class="pill-group">
+          <button class="icon-btn" id="toggleEye" title="Hide/Show Balance">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line x1="12" y1="2" x2="12" y2="4"/>
+              <line x1="5.5" y1="4.5" x2="7" y2="6"/>
+              <line x1="18.5" y1="4.5" x2="17" y2="6"/>
+            </svg>
+          </button>
+          <button class="icon-btn" title="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pill-group">
+          <button class="icon-btn" title="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span class="notif-dot"></span>
+          </button>
+          <div class="avatar">NN</div>
+        </div>
+      </div>
+
+      <!-- Tiles -->
+      <div class="tiles-row">
+        <div class="tile" style="background: #eae8e3;">💳</div>
+        <div class="tile tile-active">
+          <div class="tile-active-inner">🐷</div>
+        </div>
+        <div class="tile" style="background: #fbe3ea;">📈</div>
+        <div class="tile" style="background: #ebf3f4;">🏦</div>
+        <div class="tile" style="background: #eaf1f8;">👛</div>
+        <div class="tile" style="background: #e9f2f7;">🗂️</div>
+        <div class="tile" style="background: #d9f3ef;">⛰️</div>
+      </div>
+
+      <!-- Balance Box (Tap to Edit) -->
+      <div class="balance-box" id="balanceBox">
+        <div class="account-name" id="accountNameDisplay">Instant Savings</div>
+        <div class="balance-amount" id="balanceDisplay">€0.00</div>
+        <div class="balance-label">Current balance</div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="actions-row">
+        <div class="action-item" onclick="openAddTxModal()">
+          <div class="action-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </div>
+          <span class="action-label">Add</span>
+        </div>
+        <div class="action-item" onclick="openAddTxModal('out')">
+          <div class="action-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </div>
+          <span class="action-label">Send</span>
+        </div>
+        <div class="action-item" onclick="openBalanceModal()">
+          <div class="action-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="7" width="16" height="10" rx="2"/>
+              <circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+          <span class="action-label">Manage</span>
+        </div>
+        <div class="action-item" onclick="openBalanceModal()">
+          <div class="action-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="4" height="4" rx="0.5"/>
+              <rect x="10" y="10" width="4" height="4" rx="0.5"/>
+              <rect x="16" y="10" width="4" height="4" rx="0.5"/>
+            </svg>
+          </div>
+          <span class="action-label">More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions Card -->
+    <div class="card">
+      <div class="section-header" onclick="openAddTxModal()">
+        <div class="section-title">Transactions</div>
+        <button class="see-all-btn" type="button">See all</button>
+      </div>
+      <div class="tx-list" id="txList"></div>
+    </div>
+
+    <!-- Rewards Card -->
+    <div class="card">
+      <div class="section-title">Rewards</div>
+      <div class="rewards-inner">
+        <div class="rewards-title">Your chance to win up to 5.000 €</div>
+        <div class="rewards-sub">Complete the season milestones with your card to unlock prize tiers through January.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Nav -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <div class="nav-item active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3L4 9v11a1 1 0 0 0 1 1h5v-6h4v6h5a1 1 0 0 0 1-1V9l-8-6z"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20V14M10 20V10M16 20V6M22 20H2"/>
+        </svg>
+        <span>Finances</span>
+      </div>
+      <div class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 17l5-5 4 4 7-7"/>
+          <path d="M4 20h16"/>
+        </svg>
+        <span>Wealth</span>
+      </div>
+      <div class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="6" width="18" height="12" rx="2"/>
+          <path d="M12 9v6M9 12h6"/>
+        </svg>
+        <span>Benefits</span>
+      </div>
+      <div class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20"/>
+        </svg>
+        <span>Cards</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Balance Edit Modal -->
+  <div class="modal-backdrop" id="balanceModal">
+    <div class="modal">
+      <h3>แก้ไขยอดเงิน</h3>
+      <div class="field">
+        <label>ชื่อบัญชี</label>
+        <input type="text" id="inputAccountName" />
+      </div>
+      <div class="field">
+        <label>สกุลเงิน</label>
+        <input type="text" id="inputCurrency" maxlength="3" />
+      </div>
+      <div class="field">
+        <label>ยอดเงินปัจจุบัน</label>
+        <input type="number" step="0.01" id="inputBalance" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn btn-save" onclick="saveBalance()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Edit/Add Modal -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal">
+      <h3 id="txModalTitle">เพิ่ม / แก้ไขรายการ</h3>
+      <div class="field">
+        <label>รายละเอียด (เช่น To NETIRAT N.)</label>
+        <input type="text" id="inputTxName" />
+      </div>
+      <div class="field">
+        <label>ประเภท</label>
+        <select id="inputTxType">
+          <option value="out">โอนออก (-)</option>
+          <option value="in">เงินเข้า (+)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>จำนวนเงิน</label>
+        <input type="number" step="0.01" id="inputTxAmount" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-delete" id="btnDeleteTx" onclick="deleteTx()">ลบ</button>
+        <button class="btn btn-cancel" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn btn-save" onclick="saveTx()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bank_mock_state_v1";
+
+    const defaultState = {
+      accountName: "Instant Savings",
+      currency: "€",
+      balance: 0.0,
+      hidden: false,
+      transactions: [
+        { id: 1, name: "To NETIRAT N.", amount: 0.01, type: "out" },
+        { id: 2, name: "From NETIRAT N.", amount: 0.01, type: "in" }
+      ]
+    };
+
+    let state = loadState();
+    let editingTxId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : defaultState;
+      } catch {
+        return defaultState;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function formatMoney(num) {
+      return Number(num).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function render() {
+      document.getElementById("accountNameDisplay").textContent = state.accountName;
+      document.getElementById("balanceDisplay").textContent = state.hidden
+        ? `${state.currency}••••`
+        : `${state.currency}${formatMoney(state.balance)}`;
+
+      const txList = document.getElementById("txList");
+      txList.innerHTML = "";
+      state.transactions.forEach((tx) => {
+        const row = document.createElement("div");
+        row.className = "tx-item";
+        row.onclick = () => openEditTxModal(tx.id);
+
+        const isPositive = tx.type === "in";
+        const amountText = isPositive
+          ? `${state.currency}${formatMoney(tx.amount)}`
+          : `-${state.currency}${formatMoney(tx.amount)}`;
+
+        row.innerHTML = `
+          <div class="tx-icon">👛</div>
+          <div class="tx-name">${escapeHtml(tx.name)}</div>
+          <div class="tx-amount ${isPositive ? "positive" : ""}">${amountText}</div>
+        `;
+        txList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("toggleEye").addEventListener("click", () => {
+      state.hidden = !state.hidden;
+      saveState();
+    });
+
+    document.getElementById("balanceBox").addEventListener("click", openBalanceModal);
+
+    function openBalanceModal() {
+      document.getElementById("inputAccountName").value = state.accountName;
+      document.getElementById("inputCurrency").value = state.currency;
+      document.getElementById("inputBalance").value = state.balance;
+      document.getElementById("balanceModal").classList.add("open");
+    }
+
+    function saveBalance() {
+      const name = document.getElementById("inputAccountName").value.trim();
+      const currency = document.getElementById("inputCurrency").value.trim() || "€";
+      const val = parseFloat(document.getElementById("inputBalance").value);
+
+      state.accountName = name || "Instant Savings";
+      state.currency = currency;
+      state.balance = isNaN(val) ? 0 : val;
+      saveState();
+      closeModals();
+    }
+
+    function openAddTxModal(defaultType = "in") {
+      editingTxId = null;
+      document.getElementById("txModalTitle").textContent = "เพิ่มรายการใหม่";
+      document.getElementById("inputTxName").value = "";
+      document.getElementById("inputTxType").value = defaultType;
+      document.getElementById("inputTxAmount").value = "";
+      document.getElementById("btnDeleteTx").style.display = "none";
+      document.getElementById("txModal").classList.add("open");
+    }
+
+    function openEditTxModal(id) {
+      const tx = state.transactions.find((t) => t.id === id);
+      if (!tx) return;
+      editingTxId = id;
+      document.getElementById("txModalTitle").textContent = "แก้ไขรายการ";
+      document.getElementById("inputTxName").value = tx.name;
+      document.getElementById("inputTxType").value = tx.type;
+      document.getElementById("inputTxAmount").value = tx.amount;
+      document.getElementById("btnDeleteTx").style.display = "block";
+      document.getElementById("txModal").classList.add("open");
+    }
+
+    function saveTx() {
+      const name = document.getElementById("inputTxName").value.trim() || "Transaction";
+      const type = document.getElementById("inputTxType").value;
+      const amount = parseFloat(document.getElementById("inputTxAmount").value) || 0;
+
+      if (editingTxId === null) {
+        state.transactions.unshift({
+          id: Date.now(),
+          name,
+          type,
+          amount: Math.abs(amount)
+        });
+      } else {
+        const idx = state.transactions.findIndex((t) => t.id === editingTxId);
+        if (idx !== -1) {
+          state.transactions[idx] = { ...state.transactions[idx], name, type, amount: Math.abs(amount) };
+        }
+      }
+      saveState();
+      closeModals();
+    }
+
+    function deleteTx() {
+      if (editingTxId === null) return;
+      state.transactions = state.transactions.filter((t) => t.id !== editingTxId);
+      saveState();
+      closeModals();
+    }
+
+    function closeModals() {
+      document.getElementById("balanceModal").classList.remove("open");
+      document.getElementById("txModal").classList.remove("open");
+    }
+
+    render();
+  </script>
+</body>
+</html>
